@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑜伽推荐系统 - 个性化练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .page {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 首页样式 */
+        .home-page {
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .welcome-title {
+            font-size: 32px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .welcome-subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f5f7fa;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* 评估页面样式 */
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .question-counter {
+            text-align: center;
+            color: #888;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .question-text {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .question-explanation {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 25px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option-btn {
+            padding: 15px 20px;
+            background: #f5f7fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        
+        .option-btn:hover {
+            border-color: #667eea;
+            background: white;
+        }
+        
+        .option-btn.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+        
+        .option-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        /* 推荐页面样式 */
+        .recommendations-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .recommendations-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .recommendations-subtitle {
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .pose-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .pose-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .pose-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .pose-duration {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .pose-research {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            padding-top: 10px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .total-duration {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            font-size: 18px;
+        }
+        
+        /* 练习页面样式 */
+        .practice-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .current-pose-name {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .practice-timer {
+            font-size: 48px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .practice-progress {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .practice-progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.1s linear;
+        }
+        
+        .video-container {
+            background: #f5f7fa;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .video-placeholder {
+            color: #888;
+        }
+        
+        .video-placeholder-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+        
+        .practice-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-control {
+            padding: 12px 25px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-pause {
+            background: #ffa726;
+            color: white;
+        }
+        
+        .btn-skip {
+            background: #e0e0e0;
+            color: #666;
+        }
+        
+        .btn-complete {
+            background: #4caf50;
+            color: white;
+        }
+        
+        /* 反馈页面样式 */
+        .feedback-title {
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .feedback-question {
+            margin-bottom: 25px;
+        }
+        
+        .feedback-question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .feedback-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .complete-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .complete-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .complete-title {
+            font-size: 24px;
+            color: #4caf50;
+            margin-bottom: 10px;
+        }
+        
+        .complete-subtitle {
+            color: #888;
+            margin-bottom: 30px;
+        }
+        
+        /* 导航按钮 */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .btn-back {
+            background: transparent;
+            color: #888;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .btn-back:hover {
+            color: #667eea;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .page {
+                padding: 20px;
+            }
+            
+            .welcome-title {
+                font-size: 24px;
+            }
+            
+            .question-text {
+                font-size: 20px;
+            }
+            
+            .pose-name {
+                font-size: 18px;
+            }
+            
+            .practice-timer {
+                font-size: 36px;
+            }
+        }
+        
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* 练习序列样式 */
+        .sequence-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+        
+        .sequence-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .sequence-item.current {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+        }
+        
+        .sequence-item.completed {
+            opacity: 0.5;
+        }
+        
+        .sequence-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .sequence-item.completed .sequence-number {
+            background: #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div id="page-home" class="page active">
+            <div class="home-page">
+                <div class="logo">🧘‍♀️</div>
+                <h1 class="welcome-title">欢迎来到瑜伽推荐系统</h1>
+                <p class="welcome-subtitle">
+                    通过简短的评估，为您量身定制最适合的瑜伽练习方案。<br>
+                    让我们一起开始您的个性化练习之旅！
+                </p>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="startAssessment()">
+                        开始评估
+                    </button>
+                    <button class="btn btn-secondary" onclick="skipToDefault()">
+                        直接开始练习
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 评估页面 -->
+        <div id="page-assessment" class="page">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill" style="width: 10%"></div>
+            </div>
+            <div id="question-counter" class="question-counter">问题 1 / 10</div>
+            <div id="question-text" class="question-text"></div>
+            <div id="question-explanation" class="question-explanation"></div>
+            <div id="options-container" class="options"></div>
+            <div class="nav-buttons">
+                <button class="btn-back" id="btn-back-assessment" style="visibility: hidden" onclick="prevQuestion()">
+                    ← 返回上一题
+                </button>
+                <button class="btn btn-primary" id="btn-next-assessment" onclick="nextQuestion()">
+                    下一题 →
+                </button>
+            </div>
+        </div>
+        
+        <!-- 推荐页面 -->
+        <div id="page-recommendations" class="page">
+            <div class="recommendations-header">
+                <h2 class="recommendations-title">您的个性化练习方案</h2>
+                <p class="recommendations-subtitle" id="recommendation-summary">根据您的评估结果，我们为您推荐以下练习</p>
+            </div>
+            <div id="poses-container"></div>
+            <div id="total-duration" class="total-duration"></div>
+            <div class="btn-group" style="max-width: 100%;">
+                <button class="btn btn-primary" onclick="startPractice()">
+                    开始练习
+                </button>
+                <button class="btn btn-secondary" onclick="restartAssessment()">
+                    重新评估
+                </button>
+            </div>
+        </div>
+        
+        <!-- 练习页面 -->
+        <div id="page-practice" class="page">
+            <div class="practice-header">
+                <div id="practice-performance" style="text-align: center;">
+                    <div class="current-pose-name" id="current-pose-name">准备开始</div>
+                    <div class="practice-timer" id="practice-timer">00:00</div>
+                    <div class="practice-progress">
+                        <div id="practice-progress-fill" class="practice-progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="video-container">
+                <div class="video-placeholder">
+                    <div class="video-placeholder-icon">🎬</div>
+                    <div id="video-instruction">跟随视频练习瑜伽体式</div>
+                    <div id="pose-description" style="margin-top: 20px; color: #667eea; font-size: 18px;"></div>
+                </div>
+            </div>
+            <div id="sequence-container" style="margin-bottom: 20px;"></div>
+            <div class="practice-controls">
+                <button class="btn-control btn-pause" id="btn-pause" onclick="togglePause()">
+                    暂停
+                </button>
+                <button class="btn-control btn-skip" onclick="skipPose()">
+                    跳过此体式
+                </button>
+            </div>
+        </div>
+        
+        <!-- 反馈页面 -->
+        <div id="page-feedback" class="page">
+            <h2 class="feedback-title">练习反馈</h2>
+            <div id="feedback-container"></div>
+            <div class="nav-buttons">
+                <button class="btn-back" onclick="showPage('practice')">
+                    ← 返回练习
+                </button>
+                <button class="btn btn-primary" id="btn-submit-feedback" onclick="submitFeedback()">
+                    提交反馈
+                </button>
+            </div>
+        </div>
+        
+        <!-- 完成页面 -->
+        <div id="page-complete" class="page">
+            <div class="complete-message">
+                <div class="complete-icon">🎉</div>
+                <h2 class="complete-title">练习完成！</h2>
+                <p class="complete-subtitle">感谢您的反馈，我们会持续改进推荐内容</p>
+                <div id="feedback-summary" style="text-align: left; max-width: 400px; margin: 20px auto; padding: 20px; background: #f8f9fa; border-radius: 15px;"></div>
+                <div class="btn-group" style="max-width: 100%;">
+                    <button class="btn btn-primary" onclick="showPage('home')">
+                        返回首页
+                    </button>
+                    <button class="btn btn-secondary" onclick="startAssessment()">
+                        开始新评估
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 应用状态
+        const state = {
+            currentPage: 'home',
+            currentQuestion: 0,
+            answers: {},
+            recommendations: [],
+            currentPose: 0,
+            isPaused: false,
+            timer: 0,
+            timerInterval: null,
+            feedback: {}
+        };
+        
+        // 评估问题
+        const questions = [
+            {
+                id: 1,
+                question: "你的主要目标是什么？",
+                options: [
+                    { value: 1, label: "缓解疼痛" },
+                    { value: 2, label: "放松减压" },
+                    { value: 3, label: "提升柔韧性" },
+                    { value: 4, label: "增强力量" },
+                    { value: 5, label: "改善睡眠" }
+                ],
+                explanation: "了解您的首要目标，帮助我们推荐最适合的练习类型"
+            },
+            {
+                id: 2,
+                question: "你目前的健康状况如何？",
+                options: [
+                    { value: 1, label: "很好" },
+                    { value: 2, label: "轻微不适" },
+                    { value: 3, label: "中度不适" },
+                    { value: 4, label: "严重不适" }
+                ],
+                explanation: "您的健康状况将影响练习强度和体式选择"
+            },
+            {
+                id: 3,
+                question: "你有以下哪些身体问题？",
+                options: [
+                    { value: 1, label: "颈部疼痛" },
+                    { value: 2, label: "腰部不适" },
+                    { value: 3, label: "肩背僵硬" },
+                    { value: 4, label: "膝关节问题" },
+                    { value: 5, label: "无特别问题" }
+                ],
+                explanation: "针对特定身体部位的问题，我们会推荐缓解性体式"
+            },
+            {
+                id: 4,
+                question: "你的瑜伽练习经验？",
+                options: [
+                    { value: 1, label: "从未练习过" },
+                    { value: 2, label: "偶尔练习" },
+                    { value: 3, label: "经常练习" },
+                    { value: 4, label: "资深练习者" }
+                ],
+                explanation: "根据您的经验水平调整难度"
+            },
+            {
+                id: 5,
+                question: "你每次练习可以投入多长时间？",
+                options: [
+                    { value: 1, label: "10分钟以内" },
+                    { value: 2, label: "10-20分钟" },
+                    { value: 3, label: "20-30分钟" },
+                    { value: 4, label: "30分钟以上" }
+                ],
+                explanation: "时间长短影响练习序列的设计"
+            },
+            {
+                id: 6,
+                question: "你更喜欢哪种练习环境？",
+                options: [
+                    { value: 1, label: "安静室内" },
+                    { value: 2, label: "户外自然" },
+                    { value: 3, label: "跟着视频" },
+                    { value: 4, label: "任何环境都可以" }
+                ],
+                explanation: "环境偏好影响推荐的练习方式"
+            },
+            {
+                id: 7,
+                question: "你有以下睡眠问题吗？",
+                options: [
+                    { value: 1, label: "入睡困难" },
+                    { value: 2, label: "睡眠质量差" },
+                    { value: 3, label: "早醒" },
+                    { value: 4, label: "无睡眠问题" }
+                ],
+                explanation: "睡眠问题可以通过特定体式改善"
+            },
+            {
+                id: 8,
+                question: "你的压力程度如何？",
+                options: [
+                    { value: 1, label: "很低" },
+                    { value: 2, label: "适中" },
+                    { value: 3, label: "较高" },
+                    { value: 4, label: "非常高" }
+                ],
+                explanation: "高压力需要更多放松和呼吸练习"
+            },
+            {
+                id: 9,
+                question: "你有运动习惯吗？",
+                options: [
+                    { value: 1, label: "从不运动" },
+                    { value: 2, label: "偶尔运动" },
+                    { value: 3, label: "经常运动" },
+                    { value: 4, label: "每天都运动" }
+                ],
+                explanation: "运动习惯影响身体基础和柔韧度"
+            },
+            {
+                id: 10,
+                question: "你希望获得什么样的指导风格？",
+                options: [
+                    { value: 1, label: "温和舒缓" },
+                    { value: 2, label: "标准指导" },
+                    { value: 3, label: "挑战提升" },
+                    { value: 4, label: "冥想放松" }
+                ],
+                explanation: "指导风格让练习更舒适"
+            }
+        ];
+        
+        // 瑜伽体式库
+        const poseLibrary = {
+            // 缓解疼痛
+            pain_relief: [
+                { name: "猫牛式", duration: 120, description: "缓解脊柱压力，活动脊椎", research: "研究表明猫牛式可显著降低慢性下背痛强度（《瑜伽研究杂志》2019）" },
+                { name: "婴儿式", duration: 180, description: "放松下背部，舒缓神经", research: "婴儿式可有效放松腰背部肌肉，改善脊柱灵活性" },
+                { name: "仰卧扭转", duration: 120, description: "舒缓腰椎，放松脊柱", research: "扭转体式有助于改善脊柱灵活性，缓解坐骨神经痛" },
+                { name: "桥式", duration: 90, description: "强化腰背，缓解疼痛", research: "桥式可强化核心肌群，改善慢性腰痛（美国物理治疗杂志2016）" }
+            ],
+            // 放松减压
+            stress_relief: [
+                { name: "躺姿放松", duration: 300, description: "完全放松身心，进入宁静", research: "10分钟躺姿放松可降低皮质醇水平22%（哈佛健康2018）" },
+                { name: "深呼吸练习", duration: 180, description: "调节呼吸，平复心绪", research: "深呼吸练习可激活副交感神经，降低血压和心率" },
+                { name: "坐姿前弯", duration: 120, description: "舒缓压力，安定心神", research: "前弯体式可刺激副交感神经，促进放松反应" },
+                { name: "树式平衡", duration: 60, description: "集中注意力，培养专注", research: "平衡体式有助于改善注意力，减少焦虑感" }
+            ],
+            // 柔韧性
+            flexibility: [
+                { name: "下犬式", duration: 120, description: "拉伸背部、腿部肌肉", research: "下犬式可显著改善肩部、大腿后侧柔韧性" },
+                { name: "战士一式", duration: 90, description: "伸展髋部，增强稳定", research: "战士系列可改善髋关节灵活性和平衡能力" },
+                { name: "三角式", duration: 90, description: "侧向伸展，拉伸侧腰", research: "三角式可提升脊柱侧向柔韧性和核心稳定性" },
+                { name: "鸽子式", duration: 120, description: "深度拉伸髋部和臀部", research: "鸽子式是改善髋部柔韧性的最有效体式之一" }
+            ],
+            // 力量
+            strength: [
+                { name: "平板支撑", duration: 60, description: "核心稳定，全身力量", research: "平板支撑可显著增强核心肌群和上肢力量" },
+                { name: "战士三式", duration: 60, description: "平衡与力结合", research: "战士三式可提升平衡能力和核心稳定性" },
+                { name: "船式", duration: 60, description: "腹部核心力量", research: "船式可强化腹直肌，改善消化功能" },
+                { name: "侧板式", duration: 60, description: "侧腹力量与平衡", research: "侧板式可增强侧腹肌群，改善腰部线条" }
+            ],
+            // 睡眠
+            sleep_improve: [
+                { name: "腿靠墙", duration: 300, description: "放松下肢，促进血液循环", research: "腿靠墙可缓解腿部疲劳，改善睡眠质量（《睡眠医学评论》2020）" },
+                { name: "束角式", duration: 180, description: "打开髋部，舒缓神经", research: "束角式可降低交感神经兴奋，改善更年期失眠" },
+                { name: "仰卧蝴蝶式", duration: 120, description: "放松髋部与下背", research: "仰卧蝴蝶式有助于放松盆骨区域，促进入睡" },
+                { name: "瑜伽睡眠术", duration: 300, description: "深度放松引导", research: "瑜伽睡眠术(Yoga Nidra)可显著改善睡眠质量（印度生理药理学杂志2012）" }
+            ],
+            // 默认序列
+            default: [
+                { name: "猫牛式", duration: 120, description: "活动脊柱，热身开始", research: "脊柱灵活性练习可预防腰背问题" },
+                { name: "下犬式", duration: 90, description: "拉伸全身，唤醒肌肉", research: "下犬式是瑜伽中最全面的热身体式" },
+                { name: "战士一式", duration: 90, description: "建立力量与稳定", research: "战士一式可提升下肢力量和核心稳定" },
+                { name: "树式平衡", duration: 60, description: "培养专注与平衡", research: "平衡训练可改善注意力，预防跌倒" },
+                { name: "坐姿前弯", duration: 120, description: "拉伸背部，放松身心", research: "前弯体式有助于舒缓压力" },
+                { name: "躺姿放松", duration: 300, description: "深度休息，结束练习", research: "10分钟躺姿放松可降低血压和焦虑" }
+            ]
+        };
+        
+        // 反馈问题
+        const feedbackQuestions = [
+            {
+                id: 1,
+                question: "本次练习强度如何？",
+                options: [
+                    { value: 1, label: "适合" },
+                    { value: 2, label: "太轻，需要加强" },
+                    { value: 3, label: "太强，需要简化" }
+                ]
+            },
+            {
+                id: 2,
+                question: "本次练习的效果如何？",
+                options: [
+                    { value: 1, label: "很好，身心舒畅" },
+                    { value: 2, label: "一般，还需要适应" },
+                    { value: 3, label: "没有明显感觉" }
+                ]
+            },
+            {
+                id: 3,
+                question: "你愿意再次进行类似的练习吗？",
+                options: [
+                    { value: 1, label: "非常愿意" },
+                    { value: 2, label: "可以尝试" },
+                    { value: 3, label: "不太想" }
+                ]
+            },
+            {
+                id: 4,
+                question: "练习视频或指导是否清晰易懂？",
+                options: [
+                    { value: 1, label: "非常清晰" },
+                    { value: 2, label: "基本满意" },
+                    { value: 3, label: "需要改进" }
+                ]
+            }
+        ];
+        
+        // 页面切换
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+            state.currentPage = pageId;
+        }
+        
+        // 开始评估
+        function startAssessment() {
+            state.currentQuestion = 0;
+            state.answers = {};
+            showPage('assessment');
+            renderQuestion();
+        }
+        
+        // 跳过评估，使用默认推荐
+        function skipToDefault() {
+            state.recommendations = generateDefaultRecommendations();
+            showPage('recommendations');
+            renderRecommendations();
+        }
+        
+        // 渲染当前问题
+        function renderQuestion() {
+            const question = questions[state.currentQuestion];
+            
+            // 更新进度
+            const progress = ((state.currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('question-counter').textContent = `问题 ${state.currentQuestion + 1} / ${questions.length}`;
+            
+            // 更新问题内容
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('question-explanation').textContent = question.explanation;
+            
+            // 渲染选项
+            const container = document.getElementById('options-container');
+            container.innerHTML = question.options.map((option, index) => `
+                <button class="option-btn ${state.answers[question.id] === option.value ? 'selected' : ''}" 
+                        onclick="selectOption(${question.id}, ${option.value})">
+                    <span class="option-number">${index + 1}</span>
+                    ${option.label}
+                </button>
+            `).join('');
+            
+            // 更新导航按钮
+            document.getElementById('btn-back-assessment').style.visibility = state.currentQuestion > 0 ? 'visible' : 'hidden';
+            document.getElementById('btn-next-assessment').textContent = 
+                state.currentQuestion === questions.length - 1 ? '完成评估' : '下一题 →';
+        }
+        
+        // 选择答案
+        function selectOption(questionId, value) {
+            state.answers[questionId] = value;
+            renderQuestion();
+        }
+        
+        // 下一题
+        function nextQuestion() {
+            const question = questions[state.currentQuestion];
+            if (!state.answers[question.id]) {
+                alert('请选择一个选项');
+                return;
+            }
+            
+            if (state.currentQuestion < questions.length - 1) {
+                state.currentQuestion++;
+                renderQuestion();
+            } else {
+                // 完成评估，生成推荐
+                state.recommendations = generateRecommendations();
+                showPage('recommendations');
+                renderRecommendations();
+            }
+        }
+        
+        // 上一题
+        function prevQuestion() {
+            if (state.currentQuestion > 0) {
+                state.currentQuestion--;
+                renderQuestion();
+            }
+        }
+        
+        // 生成个性化推荐
+        function generateRecommendations() {
+            const poses = [];
+            
+            // 根据目标添加体式
+            const goal = state.answers[1];
+            if (goal === 1) poses.push(...getRandomItems(poseLibrary.pain_relief, 2));
+            if (goal === 2) poses.push(...getRandomItems(poseLibrary.stress_relief, 2));
+            if (goal === 3) poses.push(...getRandomItems(poseLibrary.flexibility, 2));
+            if (goal === 4) poses.push(...getRandomItems(poseLibrary.strength, 2));
+            if (goal === 5) poses.push(...getRandomItems(poseLibrary.sleep_improve, 2));
+            
+            // 根据身体问题添加体式
+            const bodyIssue = state.answers[3];
+            if (bodyIssue === 1 || bodyIssue === 3) {
+                poses.push(...getRandomItems(poseLibrary.pain_relief, 1));
+            }
+            
+            // 根据睡眠问题添加体式
+            const sleepIssue = state.answers[7];
+            if (sleepIssue !== 4) {
+                poses.push(...getRandomItems(poseLibrary.sleep_improve, 1));
+            }
+            
+            // 根据压力程度添加放松体式
+            const stress = state.answers[8];
+            if (stress >= 3) {
+                poses.push(...getRandomItems(poseLibrary.stress_relief, 1));
+            }
+            
+            // 根据时间限制调整
+            const time = state.answers[5];
+            if (time === 1) {
+                return poses.slice(0, 3); // 10分钟以内，最多3个体式
+            } else if (time === 2) {
+                return poses.slice(0, 5); // 10-20分钟，最多5个体式
+            }
+            
+            // 去重并限制数量
+            return [...new Map(poses.map(p => [p.name, p])).values()].slice(0, 7);
+        }
+        
+        // 生成默认推荐
+        function generateDefaultRecommendations() {
+            return [...poseLibrary.default];
+        }
+        
+        // 随机选择数组元素
+        function getRandomItems(arr, count) {
+            const shuffled = [...arr].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+        
+        // 渲染推荐
+        function renderRecommendations() {
+            const container = document.getElementById('poses-container');
+            
+            // 计算总时长
+            const totalSeconds = state.recommendations.reduce((sum, pose) => sum + pose.duration, 0);
+            const minutes = Math.floor(totalSeconds / 60);
+            document.getElementById('total-duration').innerHTML = 
+                `⏱️ 总练习时长：${minutes} 分钟`;
+            
+            // 生成推荐摘要
+            const goalLabel = questions[0].options.find(o => o.value === state.answers[1])?.label || '综合';
+            document.getElementById('recommendation-summary').textContent = 
+                `根据您的需求「${goalLabel}」，推荐 ${state.recommendations.length} 个体式`;
+            
+            // 渲染体式卡片
+            container.innerHTML = state.recommendations.map((pose, index) => `
+                <div class="pose-card">
+                    <div class="pose-header">
+                        <span class="pose-name">${index + 1}. ${pose.name}</span>
+                        <span class="pose-duration">${Math.floor(pose.duration / 60)}分钟</span>
+                    </div>
+                    <div class="pose-research">
+                        ${pose.description}<br>
+                        <em style="color: #888; font-size: 12px;">📚 ${pose.research}</em>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 开始练习
+        function startPractice() {
+            state.currentPose = 0;
+            state.isPaused = false;
+            showPage('practice');
+            renderPractice();
+            startPoseTimer();
+        }
+        
+        // 渲染练习页面
+        function renderPractice() {
+            const pose = state.recommendations[state.currentPose];
+            
+            // 更新当前体式信息
+            document.getElementById('current-pose-name').textContent = pose.name;
+            document.getElementById('pose-description').textContent = pose.description;
+            
+            // 渲染练习序列
+            const sequenceContainer = document.getElementById('sequence-container');
+            sequenceContainer.innerHTML = `
+                <h4 style="margin-bottom: 10px;">练习序列</h4>
+                <ul class="sequence-list">
+                    ${state.recommendations.map((p, i) => `
+                        <li class="sequence-item ${i < state.currentPose ? 'completed' : ''} ${i === state.currentPose ? 'current' : ''}">
+                            <span class="sequence-number">${i + 1}</span>
+                            <span>${p.name}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+        
+        // 开始计时器
+        function startPoseTimer() {
+            const pose = state.recommendations[state.currentPose];
+            state.timer = pose.duration;
+            updateTimerDisplay();
+            
+            // 清除之前的计时器
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+            }
+            
+            // 开始倒计时
+            state.timerInterval = setInterval(() => {
+                if (!state.isPaused) {
+                    state.timer--;
+                    updateTimerDisplay();
+                    
+                    if (state.timer <= 0) {
+                        completeCurrentPose();
+                    }
+                }
+            }, 1000);
+        }
+        
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const pose = state.recommendations[state.currentPose];
+            const minutes = Math.floor(state.timer / 60);
+            const seconds = state.timer % 60;
+            
+            document.getElementById('practice-timer').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            // 更新进度条
+            const progress = ((pose.duration - state.timer) / pose.duration) * 100;
+            document.getElementById('practice-progress-fill').style.width = progress + '%';
+        }
+        
+        // 完成当前体式
+        function completeCurrentPose() {
+            clearInterval(state.timerInterval);
+            
+            if (state.currentPose < state.recommendations.length - 1) {
+                state.currentPose++;
+                renderPractice();
+                startPoseTimer();
+            } else {
+                // 完成所有体式
+                showFeedback();
+            }
+        }
+        
+        // 切换暂停
+        function togglePause() {
+            state.isPaused = !state.isPaused;
+            document.getElementById('btn-pause').textContent = state.isPaused ? '继续' : '暂停';
+        }
+        
+        // 跳过当前体式
+        function skipPose() {
+            completeCurrentPose();
+        }
+        
+        // 显示反馈页面
+        function showFeedback() {
+            showPage('feedback');
+            renderFeedbackQuestions();
+        }
+        
+        // 渲染反馈问题
+        function renderFeedbackQuestions() {
+            const container = document.getElementById('feedback-container');
+            container.innerHTML = feedbackQuestions.map(q => `
+                <div class="feedback-question">
+                    <div class="feedback-question-text">${q.question}</div>
+                    <div class="feedback-options">
+                        ${q.options.map(opt => `
+                            <button class="option-btn" onclick="selectFeedback(${q.id}, ${opt.value})">
+                                ${opt.label}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 选择反馈
+        function selectFeedback(questionId, value) {
+            state.feedback[questionId] = value;
+            
+            // 更新选中状态
+            const buttons = event.target.parentElement.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+        
+        // 提交反馈
+        function submitFeedback() {
+            // 检查是否所有问题都已回答
+            const unanswered = feedbackQuestions.filter(q => !state.feedback[q.id]);
+            if (unanswered.length > 0) {
+                alert('请回答所有反馈问题');
+                return;
+            }
+            
+            // 显示完成页面
+            showPage('complete');
+            
+            // 显示反馈摘要
+            const summary = document.getElementById('feedback-summary');
+            summary.innerHTML = `
+                <h4 style="margin-bottom: 15px;">📊 您的反馈</h4>
+                ${feedbackQuestions.map(q => {
+                    const answer = q.options.find(o => o.value === state.feedback[q.id]);
+                    return `<p><strong>${q.question}</strong><br>${answer?.label || '未回答'}</p>`;
+                }).join('')}
+            `;
+        }
+        
+        // 重新评估
+        function restartAssessment() {
+            state.answers = {};
+            state.feedback = {};
+            startAssessment();
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            showPage('home');
+        });
+    </script>
+</body>
+</html>
